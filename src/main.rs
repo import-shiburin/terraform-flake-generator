@@ -26,7 +26,7 @@ struct Args {
     dir: PathBuf,
 
     /// GitHub token for API access (or set GITHUB_TOKEN env var)
-    #[arg(long, env = "GITHUB_TOKEN")]
+    #[arg(long, env = "GITHUB_TOKEN", hide_env_values = true)]
     github_token: Option<String>,
 
     /// Show detailed search progress
