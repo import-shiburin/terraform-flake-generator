@@ -29,6 +29,10 @@ struct Args {
     #[arg(long, env = "GITHUB_TOKEN", hide_env_values = true)]
     github_token: Option<String>,
 
+    /// Don't run `git add --intent-to-add` on a newly generated flake.nix
+    #[arg(long)]
+    no_git_add: bool,
+
     /// Show detailed search progress
     #[arg(short, long)]
     verbose: bool,
@@ -125,6 +129,12 @@ fn main() -> Result<()> {
     } else {
         flake_generate::generate(&dir, &commit)?;
         println!("Generated flake.nix");
+
+        let in_git_repo = dir.ancestors().any(|d| d.join(".git").exists());
+        if in_git_repo && !args.no_git_add {
+            flake_generate::git_add(&dir)?; // flakes in a git repo only see tracked files
+            println!("Added flake.nix to git (intent-to-add)");
+        }
     }
 
     Ok(())

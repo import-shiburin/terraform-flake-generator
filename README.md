@@ -127,6 +127,11 @@ tfg --dir ./infra -v        # verbose output showing the search process
 If a `flake.nix` already exists and its pinned nixpkgs commit already satisfies
 the constraint, `tfg` exits early and leaves it alone.
 
+When it generates a new `flake.nix` inside a git repository, `tfg` also runs
+`git add --intent-to-add` on it, because Nix only sees files tracked by git
+there. The contents stay unstaged until you add the file yourself. Pass
+`--no-git-add` to skip that.
+
 ## GitHub token
 
 The tool hits the GitHub API to search nixpkgs. It works without

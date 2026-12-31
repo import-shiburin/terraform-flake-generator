@@ -1,5 +1,6 @@
-use anyhow::{Context, Result};
+use anyhow::{bail, Context, Result};
 use std::path::Path;
+use std::process::Command;
 
 pub fn generate(dir: &Path, commit_sha: &str) -> Result<()> {
     let content = format!(
@@ -35,5 +36,17 @@ pub fn generate(dir: &Path, commit_sha: &str) -> Result<()> {
     let path = dir.join("flake.nix");
     std::fs::write(&path, content)
         .with_context(|| format!("failed to write {}", path.display()))?;
+    Ok(())
+}
+
+pub fn git_add(dir: &Path) -> Result<()> {
+    let status = Command::new("git")
+        .args(["add", "--intent-to-add", "flake.nix"])
+        .current_dir(dir)
+        .status()
+        .context("failed to run git")?;
+    if !status.success() {
+        bail!("git add --intent-to-add flake.nix failed ({})", status);
+    }
     Ok(())
 }
